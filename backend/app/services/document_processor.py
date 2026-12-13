@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List
-import fitz  # PyMuPDF
+import pymupdf
 from docx import Document as DocxDocument
 
 
@@ -49,7 +49,7 @@ def extract_document_chunks(file_path: Path, file_type: str) -> tuple[int, List[
     page_count = 1
 
     if ext == "pdf":
-        with fitz.open(str(file_path)) as doc:
+        with pymupdf.open(str(file_path)) as doc:
             page_count = max(len(doc), 1)
             for page_num, page in enumerate(doc, start=1):
                 page_text = page.get_text("text") or ""

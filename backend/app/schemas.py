@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 # --- Auth ---
@@ -17,13 +17,12 @@ class LoginRequest(BaseModel):
 
 
 class UserResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     full_name: str
     email: str
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class AuthResponse(BaseModel):
@@ -35,6 +34,8 @@ class AuthResponse(BaseModel):
 
 # --- Documents ---
 class DocumentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     filename: str
     original_filename: str
@@ -44,10 +45,6 @@ class DocumentResponse(BaseModel):
     chunk_count: int
     status: str
     created_at: datetime
-
-    class Config:
-        from_attributes = True
-
 
 # --- Chat / RAG ---
 class ChatRequest(BaseModel):
@@ -224,15 +221,13 @@ class BookmarkCreateRequest(BaseModel):
 
 
 class BookmarkResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     title: str
     category: str
     content: str
     created_at: datetime
-
-    class Config:
-        from_attributes = True
-
 
 class ProgressMarkRequest(BaseModel):
     category: str = Field(..., min_length=1, max_length=80)
