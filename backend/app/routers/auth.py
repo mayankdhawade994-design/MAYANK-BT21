@@ -8,31 +8,45 @@ from app.security import create_access_token, get_current_user, hash_password, v
 router = APIRouter(prefix="/api", tags=["Authentication"])
 
 
-@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)):
+@router.post(
+    "/register",
+    response_model=AuthResponse,
+    status_code=status.HTTP_201_CREATED
+)
+def register(
+    payload: RegisterRequest,
+    db: Session = Depends(get_db)
+):
     if payload.password != payload.confirm_password:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=400,
             detail="Passwords do not match",
         )
 
-    existing = db.query(User).filter(User.email == payload.email.lower()).first()
+    email = payload.email.strip().lower()
+
+    existing = db.query(User).filter(
+        User.email == email
+    ).first()
+
     if existing:
         raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail="An account with this email already exists",
+            status_code=409,
+            detail="An account with this email already exists. Please login.",
         )
 
     user = User(
         full_name=payload.full_name.strip(),
-        email=payload.email.lower().strip(),
+        email=email,
         password_hash=hash_password(payload.password),
     )
+
     db.add(user)
     db.commit()
     db.refresh(user)
 
     token = create_access_token(user.id, user.email)
+
     return AuthResponse(
         message="Registration successful! Welcome to SmartLearn AI.",
         access_token=token,
